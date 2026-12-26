@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\UserRole;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
@@ -17,12 +18,16 @@ class HomeController extends Controller
     }
 
     /**
-     * Show the application dashboard.
+     * Send each role to its own page.
      *
-     * @return \Illuminate\Contracts\Support\Renderable
+     * @return \Illuminate\Http\RedirectResponse
      */
-    public function index()
+    public function index(Request $request)
     {
-        return view('home');
+        return redirect()->route(match ($request->user()->role) {
+            UserRole::Admin => 'admin.bookings',
+            UserRole::PropertyOwner => 'owner.bookings.index',
+            UserRole::User => 'bookings.index',
+        });
     }
 }

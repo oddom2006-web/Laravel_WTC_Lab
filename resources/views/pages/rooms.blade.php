@@ -58,7 +58,9 @@
                                 <p class="text-body mb-3">{{ $roomType->description ?: 'Enjoy a comfortable stay in this room.' }}</p>
                                 <div class="d-flex justify-content-between align-items-center">
                                     <small class="text-muted">{{ $roomType->rooms_count }} room(s) available in this room type</small>
-                                    <a class="btn btn-sm btn-dark rounded py-2 px-4" href="{{ route('pages.contact') }}">Enquire</a>
+                                    @if (! auth()->check() || auth()->user()->hasRole(\App\Enums\UserRole::User))
+                                        <a class="btn btn-sm btn-dark rounded py-2 px-4" href="{{ route('bookings.create', $roomType) }}">Book Now</a>
+                                    @endif
                                 </div>
                             </div>
                         </div>

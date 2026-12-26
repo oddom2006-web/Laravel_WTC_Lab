@@ -92,12 +92,22 @@
                                 <div class="nav-item dropdown">
                                     <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Pages</a>
                                     <div class="dropdown-menu rounded-0 m-0">
-                                        <a href="booking.html" class="dropdown-item">Booking</a>
+                                        <a href="{{ route('pages.booking') }}" class="dropdown-item">Booking</a>
                                         <a href="team.html" class="dropdown-item">Our Team</a>
                                         <a href="testimonial.html" class="dropdown-item">Testimonial</a>
                                     </div>
                                 </div>
                                 <a href="{{ route('pages.contact') }}" class="nav-item nav-link {{ request()->routeIs('pages.contact*') ? 'active' : '' }}">Contact</a>
+                                @guest
+                                    <a href="{{ route('login') }}" class="nav-item nav-link">Login</a>
+                                    <a href="{{ route('register') }}" class="nav-item nav-link">Register</a>
+                                @else
+                                    <a href="{{ route('home') }}" class="nav-item nav-link">{{ auth()->user()->hasRole(\App\Enums\UserRole::User) ? 'My Bookings' : 'Bookings' }}</a>
+                                    <form method="POST" action="{{ route('logout') }}" class="nav-item">
+                                        @csrf
+                                        <button type="submit" class="nav-link btn btn-link">Logout</button>
+                                    </form>
+                                @endguest
                             </div>
                             <a href="https://htmlcodex.com/hotel-html-template-pro" class="btn btn-primary rounded-0 py-4 px-md-5 d-none d-lg-block">Premium Version<i class="fa fa-arrow-right ms-3"></i></a>
                         </div>
@@ -109,53 +119,57 @@
 
         @yield('header')
 
+        @unless (request()->routeIs('login', 'register', 'password.*', 'bookings.*', 'owner.*', 'admin.*'))
         <!-- Booking Start -->
         <div class="container-fluid booking pb-5 wow fadeIn" data-wow-delay="0.1s">
             <div class="container">
-                <div class="bg-white shadow" style="padding: 35px;">
+                <form method="GET" action="{{ route('pages.booking') }}" class="bg-white shadow" style="padding: 35px;">
                     <div class="row g-2">
                         <div class="col-md-10">
                             <div class="row g-2">
-                                <div class="col-md-3">
-                                    <div class="date" id="date1" data-target-input="nearest">
-                                        <input type="text" class="form-control datetimepicker-input"
-                                            placeholder="Check in" data-target="#date1" data-toggle="datetimepicker" />
+                                @foreach (['check_in' => 'Check in', 'check_out' => 'Check out'] as $field => $label)
+                                    <div class="col-md-3">
+                                        <input type="date" name="{{ $field }}" value="{{ request($field) }}" min="{{ today()->toDateString() }}" class="form-control" aria-label="{{ $label }}" title="{{ $label }}" required>
                                     </div>
-                                </div>
+                                @endforeach
                                 <div class="col-md-3">
-                                    <div class="date" id="date2" data-target-input="nearest">
-                                        <input type="text" class="form-control datetimepicker-input" placeholder="Check out" data-target="#date2" data-toggle="datetimepicker" />
-                                    </div>
-                                </div>
-                                <div class="col-md-3">
-                                    <select class="form-select">
-                                        <option selected>Adult</option>
-                                        <option value="1">Adult 1</option>
-                                        <option value="2">Adult 2</option>
-                                        <option value="3">Adult 3</option>
+                                    <select name="adults" class="form-select" aria-label="Adults">
+                                        @foreach (range(1, 3) as $number)
+                                            <option value="{{ $number }}" @selected((int) request('adults', 1) === $number)>Adult {{ $number }}</option>
+                                        @endforeach
                                     </select>
                                 </div>
                                 <div class="col-md-3">
-                                    <select class="form-select">
-                                        <option selected>Child</option>
-                                        <option value="1">Child 1</option>
-                                        <option value="2">Child 2</option>
-                                        <option value="3">Child 3</option>
+                                    <select name="children" class="form-select" aria-label="Children">
+                                        @foreach (range(0, 3) as $number)
+                                            <option value="{{ $number }}" @selected((int) request('children', 0) === $number)>Child {{ $number }}</option>
+                                        @endforeach
                                     </select>
                                 </div>
                             </div>
                         </div>
                         <div class="col-md-2">
-                            <button class="btn btn-primary w-100">Submit</button>
+                            <button type="submit" class="btn btn-primary w-100">Submit</button>
                         </div>
                     </div>
-                </div>
+                </form>
             </div>
         </div>
         <!-- Booking End -->
+        @endunless
+
+        <div class="container mt-3">
+            @if (session('success'))
+                <div class="alert alert-success">{{ session('success') }}</div>
+            @endif
+            @if (session('error'))
+                <div class="alert alert-danger">{{ session('error') }}</div>
+            @endif
+        </div>
 
         @yield('content')
 
+        @unless (request()->routeIs('login', 'register', 'password.*', 'bookings.*', 'owner.*', 'admin.*'))
         <!-- Testimonial Start -->
         <div class="container-xxl testimonial my-5 py-5 bg-dark wow zoomIn" data-wow-delay="0.1s">
             <div class="container">
@@ -274,6 +288,7 @@
             </div>
         </div>
         <!-- Team End -->
+        @endunless
 
         <!-- Newsletter Start -->
         <div class="container newsletter mt-5 wow fadeIn" data-wow-delay="0.1s">
