@@ -99,7 +99,35 @@
                                 </div>
                                 <a href="{{ route('pages.contact') }}" class="nav-item nav-link {{ request()->routeIs('pages.contact*') ? 'active' : '' }}">Contact</a>
                             </div>
-                            <a href="https://htmlcodex.com/hotel-html-template-pro" class="btn btn-primary rounded-0 py-4 px-md-5 d-none d-lg-block">Premium Version<i class="fa fa-arrow-right ms-3"></i></a>
+                            <div class="d-none d-lg-flex ms-2">
+                                @guest
+                                <a href="{{ route('login') }}"
+                                    class="btn btn-primary rounded-0 py-3 px-4">
+                                    <i class="fa fa-sign-in-alt me-2"></i>
+                                    Login
+                                </a>
+                                @endguest
+
+                                @auth
+                                <div class="d-flex flex-wrap align-items-center gap-3 px-lg-3">
+
+                                    <span class="text-white">
+                                        <i class="fa fa-user me-2"></i>
+                                        {{ auth()->user()->name }}
+                                    </span>
+
+                                    <form action="{{ route('logout') }}" method="POST">
+                                        @csrf
+
+                                        <button type="submit" class="btn btn-danger">
+                                            <i class="fa fa-sign-out-alt me-2"></i>
+                                            Logout
+                                        </button>
+                                    </form>
+
+                                </div>
+                                @endauth
+                            </div>
                         </div>
                     </nav>
                 </div>

@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 
 
 Auth::routes();
@@ -15,6 +16,7 @@ Route::get(
 );
 
 // Page Routes
+Route::get('/home', [App\Http\Controllers\PageController::class, 'index'])->name('pages.home');
 Route::get('/', [App\Http\Controllers\PageController::class, 'index'])->name('pages.home');
 Route::get('/services', [App\Http\Controllers\PageController::class, 'services'])->name('pages.services');
 Route::get('/rooms', [App\Http\Controllers\PageController::class, 'rooms'])->name('pages.rooms');
