@@ -14,8 +14,6 @@ return new class extends Migration
         });
     }
 
-    // FUNCTION TO ROLL BACK THE MIGRATION
-
     public function down(): void
     {
         Schema::table('bookings', function (Blueprint $table) {

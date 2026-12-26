@@ -25,7 +25,7 @@ beforeEach(function () {
 
 function mailTo(User $user): int
 {
-    return Mail::sent(BookingMail::class, fn ($mail) => $mail->hasTo($user->email))->count();
+    return Mail::queued(BookingMail::class, fn ($mail) => $mail->hasTo($user->email))->count();
 }
 
 test('a booking is saved and emails the customer and owner', function () {

@@ -105,7 +105,6 @@ class BookingController extends Controller
 
     private function send(User $to, BookingMail $mail): void
     {
-        // A mail server problem is logged, but does not break the booking.
         rescue(fn () => Mail::to($to)->send($mail));
     }
 }
